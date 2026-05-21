@@ -1,0 +1,52 @@
+name : MFT_Fusion
+training_settings :
+  seed : 3407
+  device : cuda
+  num_workers : 16
+  train_batch_size : 32
+  test_batch_size : 64
+  # distributed: True
+  # gpus: [0,1,2,3]
+  epochs : 300
+  early_stop : 1000
+  #dropout : 0.1
+  checkpoint : /home/data/wangchaoyang/checkpoint32*32/drawing_weight_path/Augsburg_detailed.pt
+# optimizer:
+
+# optimizer:
+#   _target_: torch.optim.Adam
+#   lr: 0.0001
+#   weight_decay: 0.001
+optimizer :
+  _target_: torch.optim.AdamW
+  lr: 1e-4
+  weight_decay: 1e-2
+
+# scheduler:
+#   _target_: torch.optim.lr_scheduler.StepLR
+#   step_size: 30
+#   gamma: 0.5
+scheduler : 
+  _target_ : torch.optim.lr_scheduler.CosineAnnealingLR
+  T_max : ${model.training_settings.epochs}
+
+use_model : 
+  _target_ : models.LSTM_NEW.MFT_Fusion
+  #drop : ${model.training_settings.dropout}
+  in_dim1 : ${dataset.hsi_channel}
+  in_dim2 : ${dataset.lidar_channel}
+  out_dim : ${dataset.num_classes}
+  input_shape1:
+  - ${dataset.hsi_channel}
+  - ${dataset.img_size[0]}
+  - ${dataset.img_size[1]}
+  input_shape2:
+  - ${dataset.lidar_channel}
+  - ${dataset.img_size[0]}
+  - ${dataset.img_size[1]}
+  embed_dim: 36
+  patch_size: 1
+  stride: 1
+  # layers : [2,6,2]
+  # embed_dim : [64,128,256]
+  # hidden_dim : 128

@@ -1,0 +1,1 @@
+from .LSTM_NEW import MFT_Fusion  # 假设LSTM_NEW是该文件中的类/组件
